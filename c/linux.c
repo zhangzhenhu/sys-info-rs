@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <sys/sysinfo.h>
 #include <sys/statvfs.h>
-
+#include <unistd.h>
 #include "info.h"
 
 #define DFHASHSIZE 101
@@ -38,7 +38,8 @@ const char *get_os_release(void) {
 }
 
 unsigned int get_cpu_num(void) {
-	return get_nprocs();
+	//return get_nprocs();
+	return sysconf(_SC_NPROCESSORS_CONF); // Android 兼容实现
 }
 
 
@@ -93,16 +94,16 @@ DiskInfo get_disk_info(void) {
 	}
 	while ( fgets(procline, sizeof(procline), mounts) ) {
 		device = procline;
-		mount = index(procline, ' ');
+		mount = strchr(procline, ' ');
 		if (mount == NULL) continue;
 		*mount++ = '\0';
-		type = index(mount, ' ');
+		type = strchr(mount, ' ');
 		if (type == NULL) continue;
 		*type++ = '\0';
-		mode = index(type, ' ');
+		mode = strchr(type, ' ');
 		if (mode == NULL) continue;
 		*mode++ = '\0';
-		other = index(mode, ' ');
+		other = strchr(mode, ' ');
 		if (other != NULL) *other = '\0';
 		if (!strncmp(mode, "ro", 2)) continue;
 		if (remote_mount(device, type)) continue;
